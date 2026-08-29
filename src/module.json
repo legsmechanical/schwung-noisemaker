@@ -40,6 +40,7 @@
         "params": [
           {
             "key": "editor",
+            "short_name": "Editor",
             "label": "Editor"
           },
           {
@@ -94,7 +95,9 @@
             "level": "delay",
             "label": "Delay"
           }
-        ]
+        ,
+          { "key": "tune2", "short_name": "Pitch" },
+          { "key": "filter_env", "short_name": "Filter" }]
       },
       "banks": {
         "label": "Preset Bank",
@@ -121,7 +124,9 @@
           "resonance",
           "filter_env",
           "volume"
-        ]
+        ,
+          { "key": "tune2", "short_name": "Pitch" },
+          { "key": "filter_env", "short_name": "Filter" }]
       },
       "osc": {
         "knobs": [
@@ -154,7 +159,14 @@
           "osc_tune",
           "bitcrush",
           "vintage"
-        ]
+        ,
+          { "key": "osc1_wave", "short_name": "Wave 1" },
+          { "key": "osc2_wave", "short_name": "Wave 2" },
+          { "key": "osc1_vol", "short_name": "Level 1" },
+          { "key": "osc2_vol", "short_name": "Level 2" },
+          { "key": "osc3_vol", "short_name": "Sub" },
+          { "key": "osc1_pw", "short_name": "PW" },
+          { "key": "ringmod", "short_name": "Ring" }]
       },
       "filter": {
         "knobs": [
@@ -175,7 +187,12 @@
           "filter_env",
           "filter_drive",
           "highpass"
-        ]
+        ,
+          { "key": "filter_env", "short_name": "Filter" },
+          { "key": "filter_type", "short_name": "Type" },
+          { "key": "keyfollow", "short_name": "Follow" },
+          { "key": "filter_drive", "short_name": "Drive" },
+          { "key": "highpass", "short_name": "Pass" }]
       },
       "fenv": {
         "knobs": [
@@ -194,7 +211,12 @@
           "fenv_s",
           "fenv_r",
           "fenv_time"
-        ]
+        ,
+          { "key": "filter_env", "short_name": "Filter" },
+          { "key": "fenv_a", "short_name": "Attack" },
+          { "key": "fenv_d", "short_name": "Decay" },
+          { "key": "fenv_s", "short_name": "Sustain" },
+          { "key": "fenv_r", "short_name": "Release" }]
       },
       "aenv": {
         "knobs": [
@@ -213,7 +235,11 @@
           "aenv_s",
           "aenv_r",
           "aenv_time"
-        ]
+        ,
+          { "key": "aenv_a", "short_name": "Attack" },
+          { "key": "aenv_d", "short_name": "Decay" },
+          { "key": "aenv_s", "short_name": "Sustain" },
+          { "key": "aenv_r", "short_name": "Release" }]
       },
       "lfo1": {
         "knobs": [
@@ -234,7 +260,14 @@
           "lfo1_sync",
           "lfo1_keytrig",
           "lfo1_phase"
-        ]
+        ,
+          { "key": "lfo1_wave", "short_name": "Wave" },
+          { "key": "lfo1_rate", "short_name": "Rate" },
+          { "key": "lfo1_amount", "short_name": "Amount" },
+          { "key": "lfo1_dest", "short_name": "Dest" },
+          { "key": "lfo1_sync", "short_name": "Sync" },
+          { "key": "lfo1_keytrig", "short_name": "KeyTrig" },
+          { "key": "lfo1_phase", "short_name": "Phase" }]
       },
       "lfo2": {
         "knobs": [
@@ -255,7 +288,14 @@
           "lfo2_sync",
           "lfo2_keytrig",
           "lfo2_phase"
-        ]
+        ,
+          { "key": "lfo2_wave", "short_name": "Wave" },
+          { "key": "lfo2_rate", "short_name": "Rate" },
+          { "key": "lfo2_amount", "short_name": "Amount" },
+          { "key": "lfo2_dest", "short_name": "Dest" },
+          { "key": "lfo2_sync", "short_name": "Sync" },
+          { "key": "lfo2_keytrig", "short_name": "KeyTrig" },
+          { "key": "lfo2_phase", "short_name": "Phase" }]
       },
       "env3": {
         "knobs": [
@@ -273,7 +313,12 @@
           "free_d",
           "free_amt",
           "free_dest"
-        ]
+        ,
+          { "key": "filter_env", "short_name": "Filter" },
+          { "key": "free_a", "short_name": "Attack" },
+          { "key": "free_d", "short_name": "Decay" },
+          { "key": "free_amt", "short_name": "Amount" },
+          { "key": "free_dest", "short_name": "Dest" }]
       },
       "envd": {
         "knobs": [
@@ -290,7 +335,12 @@
           "env_dest",
           "env_amt",
           "env_speed"
-        ]
+        ,
+          { "key": "filter_env", "short_name": "Filter" },
+          { "key": "aenv_a", "short_name": "Attack" },
+          { "key": "env_dest", "short_name": "Dest" },
+          { "key": "env_amt", "short_name": "Amt" },
+          { "key": "env_speed", "short_name": "Speed" }]
       },
       "voice": {
         "knobs": [
@@ -312,7 +362,11 @@
           "vel_cut",
           "pw_pitch",
           "pw_cutoff"
-        ]
+        ,
+          { "key": "porta_mode", "short_name": "Porta" },
+          { "key": "vel_env", "short_name": "Env" },
+          { "key": "pw_pitch", "short_name": "Bend" },
+          { "key": "pw_cutoff", "short_name": "Wheel" }]
       },
       "fx": {
         "knobs": [
@@ -333,7 +387,14 @@
           "reverb_pre",
           "reverb_hi",
           "reverb_lo"
-        ]
+        ,
+          { "key": "chorus1", "short_name": "I" },
+          { "key": "chorus2", "short_name": "II" },
+          { "key": "reverb_wet", "short_name": "Wet" },
+          { "key": "reverb_decay", "short_name": "Decay" },
+          { "key": "reverb_pre", "short_name": "PreDly" },
+          { "key": "reverb_hi", "short_name": "HiCut" },
+          { "key": "reverb_lo", "short_name": "LoCut" }]
       },
       "delay": {
         "knobs": [
@@ -355,7 +416,15 @@
           "delay_fac_r",
           "delay_hi",
           "delay_lo"
-        ]
+        ,
+          { "key": "delay_wet", "short_name": "Wet" },
+          { "key": "delay_time", "short_name": "Time" },
+          { "key": "delay_fb", "short_name": "Feedbk" },
+          { "key": "delay_sync", "short_name": "Sync" },
+          { "key": "delay_fac_l", "short_name": "2x L" },
+          { "key": "delay_fac_r", "short_name": "2x R" },
+          { "key": "delay_hi", "short_name": "HiCut" },
+          { "key": "delay_lo", "short_name": "LoCut" }]
       }
     }
   }
