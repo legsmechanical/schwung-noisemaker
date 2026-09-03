@@ -79,6 +79,10 @@ cat src/module.json > "dist/$ID/module.json"
 [ -f src/web_ui.html ] && cat src/web_ui.html > "dist/$ID/web_ui.html"
 cat src/ui.js > "dist/$ID/ui.js"
 cat src/canvas.js > "dist/$ID/canvas.js"
+# Parameter cards: the small drawers the HOST loads on a knob touch for the few
+# values that only mean something as a picture. Deliberately not part of
+# canvas.js -- see the header of src/cards.js.
+[ -f src/cards.js ] && cat src/cards.js > "dist/$ID/cards.js"
 cat build/dsp.so > "dist/$ID/dsp.so"
 chmod +x "dist/$ID/dsp.so"
 

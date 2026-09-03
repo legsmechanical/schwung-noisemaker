@@ -1266,6 +1266,30 @@ static const char *kUiHierarchy =
    "\"params\":[\"delay_wet\",\"delay_time\",\"delay_fb\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\"]}"
 "}}";
 
+/*
+ * PARAMETER CARDS: extra chain_params fields for the few knobs whose value only
+ * means something as a picture.
+ *
+ * The host's knob grid draws eight named graphics; `wave` is outside all of
+ * them — one 0..100 knob crossfading between ten named oscillator setups, so
+ * the number alone says nothing about what you are hearing. Declaring a card
+ * hands that one cell's picture back to us, drawn over the page while the knob
+ * is held and gone when you stop.
+ *
+ * ⚠ cards.js, NOT canvas.js. The host evaluates a card script on the first
+ * touch of a declaring knob; canvas.js is the 163 KB bank editor and
+ * evaluating it on a gesture to reach one function would be absurd.
+ *
+ * ⚠ A host that predates the feature ignores these fields and the knob works
+ * exactly as before — which is what makes this safe to ship to a fleet whose
+ * hosts we do not control.
+ */
+static const char *card_fields_for(const char *key) {
+    if (strcmp(key, "wave") == 0)
+        return "\"card_script\":\"cards.js#wave_card\",\"card_w\":120,\"card_h\":48";
+    return NULL;
+}
+
 static int build_chain_params(char *buf, int len) {
     int n = 0;
     n += snprintf(buf + n, len - n, "[");
@@ -1310,6 +1334,17 @@ static int build_chain_params(char *buf, int len) {
                 n += snprintf(buf + n, len - n, "]}");
                 break;
             }
+        }
+        /*
+         * Card fields are appended by reopening the object the switch just
+         * closed. Every case above ends in its own `}`, so adding a field to
+         * one parameter would otherwise mean touching all seven — and the next
+         * kind added would silently not carry it.
+         */
+        const char *card = card_fields_for(p->key);
+        if (card && n > 0 && n < len && buf[n - 1] == '}') {
+            n--;
+            n += snprintf(buf + n, len - n, ",%s}", card);
         }
     }
     n += snprintf(buf + n, len - n, "]");
