@@ -1285,7 +1285,7 @@ static const char *kUiHierarchy =
  */
 static const char *card_fields_for(const char *key) {
     if (strcmp(key, "wave") == 0)
-        return "\"card_script\":\"cards.js#wave_card\",\"card_w\":120,\"card_h\":48";
+        return "\"card_script\":\"cards.js#wave_card\",\"card_w\":120,\"card_h\":38";
     return NULL;
 }
 

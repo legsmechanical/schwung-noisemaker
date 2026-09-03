@@ -99,6 +99,8 @@ function nmWaveGlyph(ctx, cx, cy, w, h, glyph) {
 
 /* The device face is 7px tall including its descender row. */
 var TEXT_H = 7;
+/* Tallest a waveform icon is allowed to get. See the note where it is used. */
+var GLYPH_H = 12;
 
 function nmCaret(ctx, cx, baseY) {
     ctx.fillRect(cx - 2, baseY, 5, 1, 1);
@@ -175,12 +177,21 @@ globalThis.wave_card = function (ctx, o) {
      * size is per parameter — so the next card to pick a different height would
      * have broken the same way.
      */
+    /*
+     * ⭑ THE GLYPHS ARE DELIBERATELY SHORT. Two cycles of a waveform read at a
+     * glance from about ten rows; the extra height a taller trace buys is
+     * amplitude nobody is reading off this card, and it pushed the whole thing
+     * to 48 rows for no gain. Width is what makes a shape legible here, not
+     * height — which is why GW stays 34 while GH caps at GLYPH_H.
+     */
     const GW = 34;
     const top = y + 10;                       /* under the title rule */
     const bottom = y + o.h - TEXT_H;          /* caption baseline, inside the box */
     const nameY = bottom;
-    const GH = Math.max(8, Math.min(20, bottom - top - 3));
-    const cy = top + Math.round(GH / 2);      /* icon row centre */
+    const GH = Math.max(7, Math.min(GLYPH_H, bottom - top - 3));
+    /* Centred in the space between the rule and the captions, so shrinking the
+     * card closes the gaps evenly instead of stranding the icons at the top. */
+    const cy = Math.round((top + bottom - 2) / 2);
 
     /* Sitting ON an anchor: one icon, centred, named. Two icons and a caret
      * hard against one end would say "between" when you are not. */
