@@ -78,7 +78,10 @@ cat src/module.json > "dist/$ID/module.json"
 [ -f src/help.json ] && cat src/help.json > "dist/$ID/help.json"
 [ -f src/web_ui.html ] && cat src/web_ui.html > "dist/$ID/web_ui.html"
 cat src/ui.js > "dist/$ID/ui.js"
-cat src/canvas.js > "dist/$ID/canvas.js"
+# ⛔ canvas.js is NOT packaged — the bank editor is suppressed and the host draws
+# its own generated knob grid instead. The source stays in the tree, unbuilt, so
+# this reverts by restoring this line and the two declarations in the wrapper.
+# cat src/canvas.js > "dist/$ID/canvas.js"
 # Parameter cards: the small drawers the HOST loads on a knob touch for the few
 # values that only mean something as a picture. Deliberately not part of
 # canvas.js -- see the header of src/cards.js.

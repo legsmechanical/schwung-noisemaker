@@ -1220,7 +1220,6 @@ static const char *kUiHierarchy =
    "\"list_param\":\"preset\",\"count_param\":\"preset_count\",\"name_param\":\"preset_name\","
    "\"knobs\":[\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\"],"
    "\"params\":["
-     "{\"key\":\"editor\",\"label\":\"Editor\"},"
      "{\"level\":\"banks\",\"label\":\"Preset Bank\"},"
      "{\"level\":\"macros\",\"label\":\"Macros\"},"
      "{\"level\":\"osc\",\"label\":\"Oscillators\"},"
@@ -1293,12 +1292,24 @@ static const char *card_fields_for(const char *key) {
 static int build_chain_params(char *buf, int len) {
     int n = 0;
     n += snprintf(buf + n, len - n, "[");
-    n += snprintf(buf + n, len - n,
-        "{\"key\":\"editor\",\"name\":\"Bank Editor\",\"type\":\"canvas\","
-        "\"canvas_script\":\"canvas.js#bank_editor\",\"show_footer\":false,\"show_value\":false}");
+    /*
+     * ⛔ THE BANK EDITOR CANVAS IS SUPPRESSED — see the canvas-suppression arc.
+     *
+     * A `type:"canvas"` entry here is what claimed the screen; without it the
+     * host draws its own generated knob grid from the ui_hierarchy and
+     * chain_params below, which is what 95 of the 100 fleet modules do. The
+     * editor sources (canvas.config.js / canvas.js) are deliberately KEPT in
+     * the tree, unbuilt: this is a declaration change, so it reverts by putting
+     * these lines back.
+     *
+     * The entry read:
+     *   {"key":"editor","name":"Bank Editor","type":"canvas",
+     *    "canvas_script":"canvas.js#bank_editor","show_footer":false,
+     *    "show_value":false}
+     */
     for (int i = 0; i < NM_PARAM_COUNT && n < len - 256; i++) {
         const param_def_t *p = &PARAMS[i];
-        n += snprintf(buf + n, len - n, ",");
+        if (i) n += snprintf(buf + n, len - n, ",");
         switch (p->kind) {
             case K_PCT:
                 n += snprintf(buf + n, len - n,
