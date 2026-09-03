@@ -97,6 +97,9 @@ function nmWaveGlyph(ctx, cx, cy, w, h, glyph) {
     nmWaveTrace(ctx, x, Math.round(cy - h / 2) + hh + 2, w, hh, glyph[1]);
 }
 
+/* The device face is 7px tall including its descender row. */
+var TEXT_H = 7;
+
 function nmCaret(ctx, cx, baseY) {
     ctx.fillRect(cx - 2, baseY, 5, 1, 1);
     ctx.fillRect(cx - 1, baseY + 1, 3, 1, 1);
@@ -139,7 +142,8 @@ globalThis.wave_card = function (ctx, o) {
      */
     if (o.raw === null || o.raw === undefined || o.raw === "") {
         const t = "NO READING";
-        ctx.print(x + Math.round((w - ctx.textWidth(t)) / 2), y + 22, t, 1);
+        ctx.print(x + Math.round((w - ctx.textWidth(t)) / 2),
+                  y + Math.round((o.h + 8 - TEXT_H) / 2), t, 1);
         return;
     }
 
@@ -151,7 +155,8 @@ globalThis.wave_card = function (ctx, o) {
      * honest picture. */
     if (raw <= 0) {
         const t = "PRESET OSC SETUP";
-        ctx.print(x + Math.round((w - ctx.textWidth(t)) / 2), y + 22, t, 1);
+        ctx.print(x + Math.round((w - ctx.textWidth(t)) / 2),
+                  y + Math.round((o.h + 8 - TEXT_H) / 2), t, 1);
         return;
     }
 
@@ -161,9 +166,21 @@ globalThis.wave_card = function (ctx, o) {
     const span = b.at - a.at;
     const f = span > 0 ? (raw - a.at) / span : 0;
 
-    const GW = 34, GH = 20;
-    const cy = y + 24;                 /* icon row centre */
-    const nameY = y + 37;              /* caption row */
+    /*
+     * ⚠ ROWS ARE DERIVED FROM THE HEIGHT WE WERE GIVEN, not hardcoded.
+     *
+     * The first version put the captions at a fixed y+37 with a 7px face, which
+     * at card_h 48 (a 42px content box) ended at 43 and bled through the
+     * bottom border. Hardcoded offsets only ever fit ONE declared size, and the
+     * size is per parameter — so the next card to pick a different height would
+     * have broken the same way.
+     */
+    const GW = 34;
+    const top = y + 10;                       /* under the title rule */
+    const bottom = y + o.h - TEXT_H;          /* caption baseline, inside the box */
+    const nameY = bottom;
+    const GH = Math.max(8, Math.min(20, bottom - top - 3));
+    const cy = top + Math.round(GH / 2);      /* icon row centre */
 
     /* Sitting ON an anchor: one icon, centred, named. Two icons and a caret
      * hard against one end would say "between" when you are not. */
