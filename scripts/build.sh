@@ -56,6 +56,13 @@ cd "$REPO_ROOT"
 echo "=== Building Noisemaker Module ==="
 echo "Cross prefix: $CROSS_PREFIX"
 
+# ⭑ WIPE dist FIRST — every file below is regenerated from src, so anything
+# surviving here came from an OLDER build. Not hypothetical: suppressing the
+# canvas by dropping its packaging line left the previous build's canvas.js in
+# the tarball, and editing help.json without rebuilding shipped the stale copy —
+# twice in one session, both silent, both caught only by LISTING the artifact.
+# Removing a file from the build must remove it from the PACKAGE.
+rm -rf "dist/$ID"
 mkdir -p build "dist/$ID"
 
 # The TAL engine is header-only except Lfo.cpp, so both sources go on one line.
@@ -81,7 +88,6 @@ cat src/ui.js > "dist/$ID/ui.js"
 # dist/ is not cleaned between builds, so simply not copying canvas.js leaves the
 # LAST build's copy sitting in the package -- observed doing exactly that. Remove
 # it explicitly, or the tarball still ships the editor dAVEBOx loads off disk.
-rm -f "dist/$ID/canvas.js"
 
 # ⛔ canvas.js is NOT packaged — the bank editor is suppressed and the host draws
 # its own generated knob grid instead. The source stays in the tree, unbuilt, so
