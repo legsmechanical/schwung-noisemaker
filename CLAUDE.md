@@ -35,6 +35,54 @@ defaults for this module.
 Slot contract: the wrapper implements `state`/`name` (required for
 module-preset save, knob destinations, persistence).
 
+## ⛔ The on-device Bank Editor is SUPPRESSED, and the PAGES were rebuilt to match it
+
+The host draws its own generated knob grid from `ui_hierarchy` + `chain_params`, which is what
+nearly the whole fleet does. Suppressed in four places: the `type:"canvas"` entry in
+`build_chain_params`, `capabilities.host_canvas_ui` (⚠ the flag **dAVEBOx** reads — it loads
+`canvas.js` off disk itself, so dropping the chain_params entry alone would not have freed the
+screen), the packaging line in `scripts/build.sh`, and an `rm -f` in `scripts/install.sh` (the
+installer only ever COPIES, so a `canvas.js` from an older install would live on the device
+forever).
+
+⭑ **`canvas.js` is also no longer REGENERATED.** That step rewrote a committed file nothing loads,
+on every build, producing a large unrelated diff on builds that touched no canvas source. The
+sources stay in the tree, unbuilt — the revert path is spelled out in `scripts/build.sh`.
+
+⚠ **`src/cards.js` is NOT `canvas.js`.** It is the WAVE crossfade card, it is live, and it ships.
+
+### The levels ARE the canvas's banks now (2026-09-03)
+
+The hierarchy that replaced the canvas did not match it: Osc 1 + Osc 2 + most of Master were one
+19-param level the planner split over three arbitrary pages, `bitcrush` sat with the oscillators
+and `highpass` with the filter. There is now **one level per canvas bank** with that bank's own
+keys; `tests/hierarchy.test.mjs` asserts this against `canvas.config.js` itself, so the
+expectation cannot drift from what was drawn.
+
+**Two latent bugs died with it, and both are worth knowing because neither reported anything:**
+
+1. ⚠⚠ **A duplicate level renders NOTHING.** `macros` had knobs byte-identical to `root`'s, and the
+   planner dedupes on a level's whole authored knob SIGNATURE (visiting root first) — so the Macros
+   row opened an empty page. **Root IS the macros page.** Do not re-add a level whose knob list
+   matches another's.
+2. ⚠⚠ **A level's own preset browser is emitted BEFORE its children.** `list_param` on `root` put
+   Presets ahead of the Banks that scope them. The browser lives on its own `presets` level now,
+   `banks` navigates into it, and both links are LAST in root's params — ahead of the host's My
+   Presets. `../scripts/check-bank-order.mjs` enforces this across every module.
+
+### ⚠⚠ A `viz` graphic must fit ONE ROW OF FOUR
+
+`viz.mjs ROW_WIDTH = 4`. A group's members must be the **first four knobs of their level**, or it
+spans two rows, fails the adjacency check and draws **nothing** — plain dials plus a single
+`viz-declared-not-adjacent` warning nobody sees. That is why `fenv`/`aenv` declare only A/D/S/R and
+leave `*_time` on the fifth knob.
+
+⭑ **These declarations RECOVER pictures rather than pin them.** The host's name detector finds no
+envelope here — `fenv_a` does not read as "attack" — so the two envelopes were never drawn at all
+before they were declared. Check any change with
+`schwung-current/src/shared/param_pages/validate_contract.mjs`; a build tells you nothing about
+whether a graphic resolves.
+
 ## The parameter wire (this is where the bugs are)
 
 Engine setters take **normalized 0..1 for everything**. The wrapper stores
