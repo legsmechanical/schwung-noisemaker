@@ -1217,6 +1217,14 @@ static void nm_switch_bank(nm_instance_t *inst, int bank) {
 static const char *kUiHierarchy =
 "{\"modes\":null,\"levels\":{"
  "\"root\":{\"label\":\"Noisemaker\","
+   /*
+    * THE PRESET BROWSER LIVES ON root, AND THAT IS WHAT MAKES IT PAGE ONE.
+    * The host plans a level's own browser BEFORE it walks that level's
+    * children, so this placement -- not an ordering we could declare -- is the
+    * only way the preset list comes first. Josh, 2026-09-04: the browser is the
+    * first page; only the BANK PICKER belongs at the back.
+    */
+   "\"list_param\":\"preset\",\"count_param\":\"preset_count\",\"name_param\":\"preset_name\","
    "\"knobs\":[\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\"],"
    "\"params\":["
      "\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\","
@@ -1233,8 +1241,7 @@ static const char *kUiHierarchy =
      "{\"level\":\"fx\",\"label\":\"Chorus / Reverb\"},"
      "{\"level\":\"delay\",\"label\":\"Delay\"},"
      "{\"level\":\"envd\",\"label\":\"Env Draw\"},"
-     "{\"level\":\"banks\",\"label\":\"Banks\"},"
-     "{\"level\":\"presets\",\"label\":\"Presets\"}"
+     "{\"level\":\"banks\",\"label\":\"Preset Bank\"}"
    "]},"
  "\"osc1\":{\"name\":\"Osc 1\",\"knobs\":[\"osc1_wave\",\"osc1_tune\",\"osc1_fine\",\"osc1_phase\",\"osc1_pw\",\"osc1_vol\"],"
    "\"params\":[\"osc1_wave\",\"osc1_tune\",\"osc1_fine\",\"osc1_phase\",\"osc1_pw\",\"osc1_vol\"]},"
@@ -1262,11 +1269,20 @@ static const char *kUiHierarchy =
    "\"params\":[\"delay_wet\",\"delay_time\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\",\"delay_fb\"]},"
  "\"envd\":{\"name\":\"Env Draw\",\"knobs\":[\"env_dest\",\"env_amt\",\"env_speed\"],"
    "\"params\":[\"env_dest\",\"env_amt\",\"env_speed\"]},"
+ /* Selection level: items_param is re-read (and rescanned) on entry, so banks
+  * copied onto the device appear without an explicit refresh.
+  *
+  * navigate_to root is the documented obxd shape: a level that plans BOTH a
+  * browser and a knob grid resolves to the BROWSER when it is navigated to, so
+  * choosing a bank lands in that bank's presets rather than back on the knobs.
+  * It cannot name a presets level any more -- there is not one.
+  *
+  * ⚠ NO DOUBLE QUOTES IN THESE COMMENTS. tools/gen_module_json.mjs harvests
+  * every C string literal between the assignment and its semicolon, so a quoted
+  * word in a comment lands in the JSON and the generator dies on it. */
  "\"banks\":{\"name\":\"Banks\",\"label\":\"Preset Bank\","
    "\"items_param\":\"bank_list\",\"select_param\":\"bank_index\","
-   "\"navigate_to\":\"presets\"},"
- "\"presets\":{\"name\":\"Presets\",\"label\":\"Preset\","
-   "\"list_param\":\"preset\",\"count_param\":\"preset_count\",\"name_param\":\"preset_name\"}"
+   "\"navigate_to\":\"root\"}"
 "}}";
 
 /*

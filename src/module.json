@@ -23,6 +23,9 @@
     "levels": {
       "root": {
         "label": "Noisemaker",
+        "list_param": "preset",
+        "count_param": "preset_count",
+        "name_param": "preset_name",
         "knobs": [
           "wave",
           "tune2",
@@ -96,11 +99,7 @@
           },
           {
             "level": "banks",
-            "label": "Banks"
-          },
-          {
-            "level": "presets",
-            "label": "Presets"
+            "label": "Preset Bank"
           }
         ]
       },
@@ -362,14 +361,7 @@
         "label": "Preset Bank",
         "items_param": "bank_list",
         "select_param": "bank_index",
-        "navigate_to": "presets"
-      },
-      "presets": {
-        "name": "Presets",
-        "label": "Preset",
-        "list_param": "preset",
-        "count_param": "preset_count",
-        "name_param": "preset_name"
+        "navigate_to": "root"
       }
     }
   }

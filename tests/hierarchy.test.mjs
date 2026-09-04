@@ -156,28 +156,39 @@ function canvasBanks() {
 }
 
 /* ============================================================== 4 ==
- * SOUND-CHOOSING SITS AT THE END, BANKS BEFORE PRESETS.
+ * THE PRESET BROWSER IS PAGE ONE; ONLY THE BANK PICKER SITS AT THE END.
  *
- * A level's own browser is emitted BEFORE its children, so a `list_param` on
- * root put Presets ahead of the Banks that scope them. Moving the browser to its
- * own level and both links to the tail is the whole fix.
- * scripts/check-bank-order.mjs applies the same rule across every module.
+ * Josh, 2026-09-04, on the shipped 0.3.0 build: "the preset bank is no longer
+ * the first page of the module editor. it's moved to the back after preset
+ * banks. only preset banks was supposed [to] live there."
+ *
+ * ⚠ THE PLACEMENT IS THE ORDERING. A level's own browser is emitted BEFORE that
+ * level's children, so `list_param` on root is the only way the preset list
+ * comes first — no declaration reorders it. The 2026-09-03 rebuild moved the
+ * browser off root to put Banks ahead of Presets, and moved Presets to the tail
+ * as a side effect. That side effect is the bug.
  */
 {
-  ok(!(levels.root || {}).list_param,
-     "the preset browser is NOT on root — that is what put presets first");
-  ok(!!(levels.presets || {}).list_param, "a `presets` level carries it");
-  ok((levels.banks || {}).navigate_to === "presets",
-     "choosing a bank lands in ITS presets, got "
+  ok(!!(levels.root || {}).list_param,
+     "the preset browser is ON root — that is what makes it page one");
+  ok((levels.root || {}).count_param === "preset_count"
+     && (levels.root || {}).name_param === "preset_name",
+     "with its count and name params");
+  ok(!levels.presets,
+     "and there is no separate `presets` level left behind");
+
+  ok((levels.banks || {}).navigate_to === "root",
+     "choosing a bank lands on root, which resolves to the BROWSER (the obxd "
+     + "shape) rather than the knobs, got "
      + JSON.stringify((levels.banks || {}).navigate_to));
 
   const links = linksOf(levels.root || {});
-  const b = links.indexOf("banks"), p = links.indexOf("presets");
-  ok(b >= 0 && p >= 0, "root links both");
-  ok(p === b + 1, `presets follows banks directly, got ${b} and ${p}`);
-  ok(p === links.length - 1,
-     "and they are LAST, ahead of the host's My Presets — got "
+  const b = links.indexOf("banks");
+  ok(b === links.length - 1,
+     "the bank picker is the LAST link, ahead of the host's My Presets — got "
      + JSON.stringify(links.slice(-3)));
+  ok(!links.includes("presets"),
+     "and nothing links to a presets level any more");
 }
 
 /* ============================================================== 5 ==
