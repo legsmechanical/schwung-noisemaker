@@ -32,10 +32,21 @@ if [ -z "$CROSS_PREFIX" ] && [ ! -f "/.dockerenv" ]; then
         # Full parameter names for the canvas header, from the same PARAMS[]
         # table the host menus are built from.
         node "$REPO_ROOT/tools/gen_param_labels.mjs" || exit 1
-        if [ -f "$REPO_ROOT/../schwung-canvaskit/build.mjs" ]; then
-            node "$REPO_ROOT/../schwung-canvaskit/build.mjs" \
-                 "$REPO_ROOT/src/canvas.config.js" "$REPO_ROOT/src/canvas.js" || exit 1
-        fi
+        # ⛔ THE CANVAS IS SUPPRESSED, so it is no longer REGENERATED either.
+        #
+        # This step rewrote the committed src/canvas.js from canvas.config.js on
+        # every single build — and since the kit has moved on, it produced a
+        # large unrelated diff nobody asked for (65 insertions / 58 deletions on
+        # a build that changed no canvas source). With nothing loading the file,
+        # that is pure noise in every commit that touches this module.
+        #
+        # The sources stay in the tree, unbuilt, so the revert path is: restore
+        # this block, restore the packaging line below, and put back the
+        # chain_params entry and host_canvas_ui.
+        # if [ -f "$REPO_ROOT/../schwung-canvaskit/build.mjs" ]; then
+        #     node "$REPO_ROOT/../schwung-canvaskit/build.mjs" \
+        #          "$REPO_ROOT/src/canvas.config.js" "$REPO_ROOT/src/canvas.js" || exit 1
+        # fi
     else
         echo "WARNING: node not found - module.json ui_hierarchy NOT regenerated"
     fi

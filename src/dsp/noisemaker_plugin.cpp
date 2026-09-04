@@ -1217,52 +1217,56 @@ static void nm_switch_bank(nm_instance_t *inst, int bank) {
 static const char *kUiHierarchy =
 "{\"modes\":null,\"levels\":{"
  "\"root\":{\"label\":\"Noisemaker\","
-   "\"list_param\":\"preset\",\"count_param\":\"preset_count\",\"name_param\":\"preset_name\","
    "\"knobs\":[\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\"],"
    "\"params\":["
-     "{\"level\":\"banks\",\"label\":\"Preset Bank\"},"
-     "{\"level\":\"macros\",\"label\":\"Macros\"},"
-     "{\"level\":\"osc\",\"label\":\"Oscillators\"},"
+     "\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\","
+     "{\"level\":\"osc1\",\"label\":\"Osc 1\"},"
+     "{\"level\":\"osc2\",\"label\":\"Osc 2\"},"
+     "{\"level\":\"master\",\"label\":\"Master\"},"
      "{\"level\":\"filter\",\"label\":\"Filter\"},"
      "{\"level\":\"fenv\",\"label\":\"Filter Env\"},"
      "{\"level\":\"aenv\",\"label\":\"Amp Env\"},"
+     "{\"level\":\"env3\",\"label\":\"Env 3 (Free)\"},"
      "{\"level\":\"lfo1\",\"label\":\"LFO 1\"},"
      "{\"level\":\"lfo2\",\"label\":\"LFO 2\"},"
-     "{\"level\":\"env3\",\"label\":\"Env 3 (Free)\"},"
-     "{\"level\":\"envd\",\"label\":\"Env Draw\"},"
      "{\"level\":\"voice\",\"label\":\"Voicing / Vel\"},"
      "{\"level\":\"fx\",\"label\":\"Chorus / Reverb\"},"
-     "{\"level\":\"delay\",\"label\":\"Delay\"}"
+     "{\"level\":\"delay\",\"label\":\"Delay\"},"
+     "{\"level\":\"envd\",\"label\":\"Env Draw\"},"
+     "{\"level\":\"banks\",\"label\":\"Banks\"},"
+     "{\"level\":\"presets\",\"label\":\"Presets\"}"
    "]},"
- /* Selection level: items_param is re-read (and rescanned) on entry, so banks
-  * copied onto the device appear without any explicit refresh. */
- "\"banks\":{\"label\":\"Preset Bank\",\"items_param\":\"bank_list\",\"select_param\":\"bank_index\"},"
- "\"macros\":{\"knobs\":[\"wave\",\"tune2\",\"cutoff\",\"resonance\",\"filter_env\",\"fenv_time\",\"aenv_time\",\"volume\"],"
-   "\"params\":[\"wave\",\"tune2\",\"fenv_time\",\"aenv_time\",\"cutoff\",\"resonance\",\"filter_env\",\"volume\"]},"
- "\"osc\":{\"knobs\":[\"osc1_wave\",\"osc2_wave\",\"osc1_vol\",\"osc2_vol\",\"osc3_vol\",\"detune\",\"osc1_pw\",\"ringmod\"],"
-   "\"params\":[\"osc1_wave\",\"osc1_vol\",\"osc1_tune\",\"osc1_fine\",\"osc1_pw\",\"osc1_phase\","
-     "\"osc2_wave\",\"osc2_vol\",\"osc2_tune\",\"osc2_fine\",\"osc2_phase\",\"osc2_fm\","
-     "\"osc3_vol\",\"osc_sync\",\"ringmod\",\"detune\",\"osc_tune\",\"bitcrush\",\"vintage\"]},"
- "\"filter\":{\"knobs\":[\"filter_type\",\"cutoff\",\"resonance\",\"keyfollow\",\"filter_env\",\"filter_drive\",\"highpass\",\"vel_cut\"],"
-   "\"params\":[\"filter_type\",\"cutoff\",\"resonance\",\"keyfollow\",\"filter_env\",\"filter_drive\",\"highpass\"]},"
- "\"fenv\":{\"knobs\":[\"fenv_a\",\"fenv_d\",\"fenv_s\",\"fenv_r\",\"fenv_time\",\"filter_env\",\"cutoff\",\"resonance\"],"
+ "\"osc1\":{\"name\":\"Osc 1\",\"knobs\":[\"osc1_wave\",\"osc1_tune\",\"osc1_fine\",\"osc1_phase\",\"osc1_pw\",\"osc1_vol\"],"
+   "\"params\":[\"osc1_wave\",\"osc1_tune\",\"osc1_fine\",\"osc1_phase\",\"osc1_pw\",\"osc1_vol\"]},"
+ "\"osc2\":{\"name\":\"Osc 2\",\"knobs\":[\"osc2_wave\",\"osc2_tune\",\"osc2_fine\",\"osc2_phase\",\"osc2_fm\",\"osc2_vol\"],"
+   "\"params\":[\"osc2_wave\",\"osc2_tune\",\"osc2_fine\",\"osc2_phase\",\"osc2_fm\",\"osc2_vol\"]},"
+ "\"master\":{\"name\":\"Master\",\"knobs\":[\"osc3_vol\",\"volume\",\"highpass\",\"vintage\",\"detune\",\"ringmod\",\"osc_sync\",\"osc_tune\"],"
+   "\"params\":[\"osc3_vol\",\"volume\",\"highpass\",\"vintage\",\"detune\",\"ringmod\",\"osc_sync\",\"osc_tune\"]},"
+ "\"filter\":{\"name\":\"Filter\",\"knobs\":[\"filter_type\",\"cutoff\",\"resonance\",\"keyfollow\",\"filter_env\",\"filter_drive\"],"
+   "\"params\":[\"filter_type\",\"cutoff\",\"resonance\",\"keyfollow\",\"filter_env\",\"filter_drive\"]},"
+ "\"fenv\":{\"name\":\"Filter Env\",\"knobs\":[\"fenv_a\",\"fenv_d\",\"fenv_s\",\"fenv_r\",\"fenv_time\"],"
    "\"params\":[\"fenv_a\",\"fenv_d\",\"fenv_s\",\"fenv_r\",\"fenv_time\"]},"
- "\"aenv\":{\"knobs\":[\"aenv_a\",\"aenv_d\",\"aenv_s\",\"aenv_r\",\"aenv_time\",\"vel_vol\",\"volume\",\"cutoff\"],"
+ "\"aenv\":{\"name\":\"Amp Env\",\"knobs\":[\"aenv_a\",\"aenv_d\",\"aenv_s\",\"aenv_r\",\"aenv_time\"],"
    "\"params\":[\"aenv_a\",\"aenv_d\",\"aenv_s\",\"aenv_r\",\"aenv_time\"]},"
- "\"lfo1\":{\"knobs\":[\"lfo1_wave\",\"lfo1_rate\",\"lfo1_amount\",\"lfo1_dest\",\"lfo1_sync\",\"lfo1_keytrig\",\"lfo1_phase\",\"volume\"],"
-   "\"params\":[\"lfo1_wave\",\"lfo1_rate\",\"lfo1_amount\",\"lfo1_dest\",\"lfo1_sync\",\"lfo1_keytrig\",\"lfo1_phase\"]},"
- "\"lfo2\":{\"knobs\":[\"lfo2_wave\",\"lfo2_rate\",\"lfo2_amount\",\"lfo2_dest\",\"lfo2_sync\",\"lfo2_keytrig\",\"lfo2_phase\",\"volume\"],"
-   "\"params\":[\"lfo2_wave\",\"lfo2_rate\",\"lfo2_amount\",\"lfo2_dest\",\"lfo2_sync\",\"lfo2_keytrig\",\"lfo2_phase\"]},"
- "\"env3\":{\"knobs\":[\"free_a\",\"free_d\",\"free_amt\",\"free_dest\",\"cutoff\",\"resonance\",\"filter_env\",\"volume\"],"
+ "\"env3\":{\"name\":\"Env 3 (Free)\",\"knobs\":[\"free_a\",\"free_d\",\"free_amt\",\"free_dest\"],"
    "\"params\":[\"free_a\",\"free_d\",\"free_amt\",\"free_dest\"]},"
- "\"envd\":{\"knobs\":[\"env_dest\",\"env_amt\",\"env_speed\",\"cutoff\",\"resonance\",\"filter_env\",\"aenv_a\",\"volume\"],"
+ "\"lfo1\":{\"name\":\"LFO 1\",\"knobs\":[\"lfo1_wave\",\"lfo1_rate\",\"lfo1_amount\",\"lfo1_phase\",\"lfo1_dest\",\"lfo1_sync\",\"lfo1_keytrig\"],"
+   "\"params\":[\"lfo1_wave\",\"lfo1_rate\",\"lfo1_amount\",\"lfo1_phase\",\"lfo1_dest\",\"lfo1_sync\",\"lfo1_keytrig\"]},"
+ "\"lfo2\":{\"name\":\"LFO 2\",\"knobs\":[\"lfo2_wave\",\"lfo2_rate\",\"lfo2_amount\",\"lfo2_phase\",\"lfo2_dest\",\"lfo2_sync\",\"lfo2_keytrig\"],"
+   "\"params\":[\"lfo2_wave\",\"lfo2_rate\",\"lfo2_amount\",\"lfo2_phase\",\"lfo2_dest\",\"lfo2_sync\",\"lfo2_keytrig\"]},"
+ "\"voice\":{\"name\":\"Voicing / Vel\",\"knobs\":[\"voices\",\"portamento\",\"porta_mode\",\"vel_vol\",\"vel_env\",\"vel_cut\",\"pw_cutoff\",\"pw_pitch\"],"
+   "\"params\":[\"voices\",\"portamento\",\"porta_mode\",\"vel_vol\",\"vel_env\",\"vel_cut\",\"pw_cutoff\",\"pw_pitch\"]},"
+ "\"fx\":{\"name\":\"Chorus / Reverb\",\"knobs\":[\"chorus1\",\"chorus2\",\"bitcrush\",\"reverb_wet\",\"reverb_decay\",\"reverb_pre\",\"reverb_hi\",\"reverb_lo\"],"
+   "\"params\":[\"chorus1\",\"chorus2\",\"bitcrush\",\"reverb_wet\",\"reverb_decay\",\"reverb_pre\",\"reverb_hi\",\"reverb_lo\"]},"
+ "\"delay\":{\"name\":\"Delay\",\"knobs\":[\"delay_wet\",\"delay_time\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\",\"delay_fb\"],"
+   "\"params\":[\"delay_wet\",\"delay_time\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\",\"delay_fb\"]},"
+ "\"envd\":{\"name\":\"Env Draw\",\"knobs\":[\"env_dest\",\"env_amt\",\"env_speed\"],"
    "\"params\":[\"env_dest\",\"env_amt\",\"env_speed\"]},"
- "\"voice\":{\"knobs\":[\"voices\",\"portamento\",\"porta_mode\",\"vel_vol\",\"vel_env\",\"vel_cut\",\"pw_pitch\",\"pw_cutoff\"],"
-   "\"params\":[\"voices\",\"portamento\",\"porta_mode\",\"vel_vol\",\"vel_env\",\"vel_cut\",\"pw_pitch\",\"pw_cutoff\"]},"
- "\"fx\":{\"knobs\":[\"chorus1\",\"chorus2\",\"reverb_wet\",\"reverb_decay\",\"reverb_pre\",\"reverb_hi\",\"reverb_lo\",\"volume\"],"
-   "\"params\":[\"chorus1\",\"chorus2\",\"reverb_wet\",\"reverb_decay\",\"reverb_pre\",\"reverb_hi\",\"reverb_lo\"]},"
- "\"delay\":{\"knobs\":[\"delay_wet\",\"delay_time\",\"delay_fb\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\"],"
-   "\"params\":[\"delay_wet\",\"delay_time\",\"delay_fb\",\"delay_sync\",\"delay_fac_l\",\"delay_fac_r\",\"delay_hi\",\"delay_lo\"]}"
+ "\"banks\":{\"name\":\"Banks\",\"label\":\"Preset Bank\","
+   "\"items_param\":\"bank_list\",\"select_param\":\"bank_index\","
+   "\"navigate_to\":\"presets\"},"
+ "\"presets\":{\"name\":\"Presets\",\"label\":\"Preset\","
+   "\"list_param\":\"preset\",\"count_param\":\"preset_count\",\"name_param\":\"preset_name\"}"
 "}}";
 
 /*
@@ -1286,6 +1290,31 @@ static const char *kUiHierarchy =
 static const char *card_fields_for(const char *key) {
     if (strcmp(key, "wave") == 0)
         return "\"card_script\":\"cards.js#wave_card\",\"card_w\":120,\"card_h\":38";
+
+    /*
+     * GRAPHICS: the host draws a group of related params as ONE picture instead
+     * of separate dials. Declared rather than left to the name detector — the
+     * detector very likely gets these right today, but a declaration survives a
+     * rename, and these three are the pictures worth the most on this synth.
+     *
+     * ⚠⚠ A GROUP MUST FIT ONE ROW OF FOUR (viz.mjs ROW_WIDTH = 4). Its members
+     * have to be the first four knobs of their level or they span two rows,
+     * fail the adjacency check and draw NOTHING — plain dials plus a single
+     * `viz-declared-not-adjacent` warning nobody sees. That is why fenv/aenv
+     * declare only A/D/S/R and leave `*_time` on the fifth knob, and why the
+     * filter group is the first three of the Filter page.
+     */
+    if (strcmp(key, "fenv_a") == 0) return "\"viz\":{\"group\":\"fenv\",\"role\":\"attack\"}";
+    if (strcmp(key, "fenv_d") == 0) return "\"viz\":{\"group\":\"fenv\",\"role\":\"decay\"}";
+    if (strcmp(key, "fenv_s") == 0) return "\"viz\":{\"group\":\"fenv\",\"role\":\"sustain\"}";
+    if (strcmp(key, "fenv_r") == 0) return "\"viz\":{\"group\":\"fenv\",\"role\":\"release\"}";
+    if (strcmp(key, "aenv_a") == 0) return "\"viz\":{\"group\":\"aenv\",\"role\":\"attack\"}";
+    if (strcmp(key, "aenv_d") == 0) return "\"viz\":{\"group\":\"aenv\",\"role\":\"decay\"}";
+    if (strcmp(key, "aenv_s") == 0) return "\"viz\":{\"group\":\"aenv\",\"role\":\"sustain\"}";
+    if (strcmp(key, "aenv_r") == 0) return "\"viz\":{\"group\":\"aenv\",\"role\":\"release\"}";
+    if (strcmp(key, "filter_type") == 0) return "\"viz\":{\"group\":\"flt\",\"role\":\"mode\"}";
+    if (strcmp(key, "cutoff") == 0)      return "\"viz\":{\"group\":\"flt\",\"role\":\"cutoff\"}";
+    if (strcmp(key, "resonance") == 0)   return "\"viz\":{\"group\":\"flt\",\"role\":\"resonance\"}";
     return NULL;
 }
 
