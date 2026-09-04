@@ -37,6 +37,13 @@ for f in "dist/$ID/"*; do
     ssh "$MOVE_HOST" "mv -f '$DEST/$fn.new' '$DEST/$fn' && chmod a+rw '$DEST/$fn'"
 done
 
+# The loop above only ever COPIES what dist holds, so a canvas.js from a
+# pre-suppression install survives on the device forever -- and dAVEBOx loads
+# that file straight off disk whenever it is present, regardless of what
+# module.json declares, which silently restores the suppressed Bank Editor on a
+# Move-bus slot.
+ssh "$MOVE_HOST" "rm -f '$DEST/canvas.js'"
+
 echo ""
 echo "=== Install Complete ==="
 echo "Installed to: $DEST"
