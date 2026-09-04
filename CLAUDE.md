@@ -51,6 +51,14 @@ sources stay in the tree, unbuilt — the revert path is spelled out in `scripts
 
 ⚠ **`src/cards.js` is NOT `canvas.js`.** It is the WAVE crossfade card, it is live, and it ships.
 
+⭑ **The card drawer CANNOT NAME A SCREEN PIXEL** (host change, 2026-09-05). It is handed a
+context scoped to the inside of the card: `(0,0)` is the card's own top-left, `o.w`/`o.h` are that
+inside, there is no `o.x`/`o.y`, and anything drawn outside is clipped away and counted. Size
+everything against `o.w`/`o.h` — the card's size is declared per parameter, so a fixed offset that
+fits this one is wrong on the next. The context carries `fillRect` / `print` / `textWidth` only;
+`nmLine` draws its own Bresenham on `fillRect`. Same rule the host applies to a module's in-cell
+widget, deliberately.
+
 ### The levels ARE the canvas's banks now (2026-09-03)
 
 The hierarchy that replaced the canvas did not match it: Osc 1 + Osc 2 + most of Master were one

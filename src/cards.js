@@ -19,26 +19,35 @@
  *
  * THE CONTRACT (see the host's param_card.mjs):
  *
- *   globalThis.<export>(ctx, { x, y, w, h, name, value, raw })
+ *   globalThis.<export>(ctx, { w, h, name, value, raw })
  *
- * The host has already cleared the card and drawn its border; x/y/w/h is the
- * space INSIDE it and nothing outside it may be touched. `value` is the same
- * formatted reading the header would show. `raw` is the wire value and MAY BE
- * NULL when the module has not answered — a read that did not answer must never
- * become a picture, so that case draws a word and stops rather than guessing a
- * position.
+ * ⭑ THE CARD IS NOT THE SCREEN, AND THERE IS NO WAY TO SAY OTHERWISE. The host
+ * has already cleared the card and drawn its border, and hands the drawer a
+ * context scoped to the inside of it: (0,0) is the card's own top-left, w/h are
+ * that inside, and no coordinate reaches the page. Anything drawn outside is
+ * clipped away and counted. So SIZE EVERYTHING AGAINST w/h — a fixed offset
+ * that happens to fit this card is wrong on a card of another size, and the
+ * size is declared per parameter.
  *
- * ⚠ ctx carries fillRect / print / textWidth, and `line` where the host has the
- * native primitive. NOTHING ELSE IS ASSUMED — a single pixel is a 1x1 fillRect.
- * An earlier draft reached for ctx.setPixel, which the offline harness does not
- * provide: the drawer threw at the caret, the frame was left as an empty card
- * by the host, and the two captions below it simply never drew. Caught by
- * rendering it, invisible by reading it.
+ * `value` is the same formatted reading the header would show. `raw` is the
+ * wire value and MAY BE NULL when the module has not answered — a read that did
+ * not answer must never become a picture, so that case draws a word and stops
+ * rather than guessing a position.
+ *
+ * ⚠ ctx carries fillRect / print / textWidth only. NOTHING ELSE IS ASSUMED — a
+ * single pixel is a 1x1 fillRect, and nmLine below draws its own Bresenham on
+ * fillRect (which the frame clips correctly) rather than expecting a native
+ * primitive. An earlier draft reached for ctx.setPixel, which the offline
+ * harness does not provide: the drawer threw at the caret, the frame was left
+ * as an empty card by the host, and the two captions below it simply never
+ * drew. Caught by rendering it, invisible by reading it.
  */
 
 /* ---------------------------------------------------------------- helpers */
 
 function nmLine(ctx, x0, y0, x1, y1, c) {
+    /* The frame context exposes no `line`; the probe stays so this file also
+     * works under a ctx that has one (the offline preview harness does). */
     if (typeof ctx.line === "function") { ctx.line(x0, y0, x1, y1, c); return; }
     /* Bresenham, for a ctx without the native primitive. */
     let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0);
@@ -129,7 +138,10 @@ var NM_WAVE_ANCHORS = [
 /* ------------------------------------------------------------- wave card */
 
 globalThis.wave_card = function (ctx, o) {
-    const x = o.x, y = o.y, w = o.w;
+    /* The origin IS the inside of the card — see the contract above. Kept as
+     * named locals because every position below is written as an offset from
+     * them, which is what makes the whole drawer size-relative. */
+    const x = 0, y = 0, w = o.w;
 
     /* Title row and its rule, inside the frame the host drew. */
     ctx.print(x + 1, y, "WAVE", 1);
