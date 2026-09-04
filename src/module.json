@@ -87,7 +87,7 @@
           },
           {
             "level": "fx",
-            "label": "Chorus / Reverb"
+            "label": "Chr/Verb"
           },
           {
             "level": "delay",
@@ -298,7 +298,7 @@
         ]
       },
       "fx": {
-        "name": "Chorus / Reverb",
+        "name": "Chr/Verb",
         "knobs": [
           "chorus1",
           "chorus2",
