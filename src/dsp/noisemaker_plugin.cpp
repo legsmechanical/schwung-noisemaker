@@ -1500,6 +1500,57 @@ static int nm_json_get_number(const char *json, const char *key, float *out) {
     return 0;
 }
 
+/*
+ * ENGINE VALUES THE UI DOES NOT EXPOSE, AND WHY THEY MUST BE IN THE STATE.
+ *
+ * PARAMS covers 83 of the engine's 92 slots. The rest were left out of the blob
+ * because nothing on the device can change them -- but that reasoning was wrong
+ * for one class: a value a DESKTOP preset carries and our UI cannot reach is
+ * still part of the sound, and leaving it out means it is not saved, only
+ * re-derived by re-reading the preset file on restore. Re-derived is not saved:
+ * edit the file in the desktop plugin and the slot silently changes with it,
+ * and if the bank ever fails to resolve, the value is simply gone.
+ *
+ * Reported by laurentcommuter (Discord, 2026-08-29): "settings are saved
+ * correctly if i'm using factory presets, but as long as i'm using my own
+ * imported presets, it fails", traced by him to the desktop TRANSP knob.
+ * TRANSPOSE is exactly this class -- and it is audible, because
+ * AudioUtils::getTranspose buckets it to -12 / 0 / +12 / +24 SEMITONES.
+ *
+ * Measured, not guessed: of the 11 slots PARAMS does not cover, these three are
+ * the ones that change what you hear AND that apply_engine actually applies.
+ * The others are tab1open..tab4open (which desktop GUI tab is showing), unused2,
+ * presetload and presetsave -- and ENVELOPERESET, which this wrapper has no case
+ * for, so storing it would be a value nothing reads.
+ *
+ * Stored in ENGINE space, unlike everything else in the blob, because they have
+ * no param_def_t and therefore no display conversion to go through.
+ */
+static const struct { int idx; const char *key; } NM_EXTRA_STATE[] = {
+    { TRANSPOSE,        "transpose"        },
+    { ENVELOPEONESHOT,  "envelopeoneshot"  },
+    { ENVELOPEFIXTEMPO, "envelopefixtempo" },
+};
+#define NM_EXTRA_STATE_COUNT ((int)(sizeof(NM_EXTRA_STATE)/sizeof(NM_EXTRA_STATE[0])))
+
+/* Append `src` as the body of a JSON string, escaping what would break it.
+ *
+ * ⚠ A BANK NAME IS A FOLDER NAME, WHICH IS USER DATA. get_param("bank_list")
+ * has always escaped it; build_state did not, and wrote it raw. A folder with a
+ * quote in it therefore produced a state blob that is not JSON -- and since the
+ * factory bank writes "" it could only ever happen on an IMPORTED bank, which
+ * is the asymmetry in the report above. Reproduced: with a bank called
+ * `Laurent"s TAL` the blob is malformed and the restore falls back to Factory.
+ */
+static int nm_json_escape(char *buf, int buf_len, int n, const char *src) {
+    for (const char *c = src; *c && n < buf_len - 8; c++) {
+        if (*c == '"' || *c == '\\')      n += snprintf(buf + n, buf_len - n, "\\%c", *c);
+        else if ((unsigned char)*c < 0x20)  n += snprintf(buf + n, buf_len - n, " ");
+        else                                n += snprintf(buf + n, buf_len - n, "%c", *c);
+    }
+    return n;
+}
+
 /* Serialize the full instance state (preset + octave + every param as its
  * display value) so the host can autosave the slot and the module-preset
  * feature can capture it. Restored by set_param("state", ...). */
@@ -1508,10 +1559,17 @@ static int build_state(nm_instance_t *inst, char *buf, int buf_len) {
     /* The bank is stored by NAME. An index would silently point at a different
      * bank as soon as the user adds or removes a folder. */
     n += snprintf(buf + n, buf_len - n,
-                  "{\"preset\":%d,\"octave_transpose\":%d,\"bank_name\":\"%s\"",
-                  inst->cur_preset, inst->octave_transpose,
-                  (inst->cur_bank > 0 && inst->cur_bank < inst->bank_count)
-                      ? inst->banks[inst->cur_bank].name : "");
+                  "{\"preset\":%d,\"octave_transpose\":%d,\"bank_name\":\"",
+                  inst->cur_preset, inst->octave_transpose);
+    n = nm_json_escape(buf, buf_len, n,
+                       (inst->cur_bank > 0 && inst->cur_bank < inst->bank_count)
+                           ? inst->banks[inst->cur_bank].name : "");
+    n += snprintf(buf + n, buf_len - n, "\"");
+    /* Engine-space, and BEFORE the display params so an older reader that stops
+     * at the first key it does not know still gets the preset and the bank. */
+    for (int i = 0; i < NM_EXTRA_STATE_COUNT && n < buf_len - 64; i++)
+        n += snprintf(buf + n, buf_len - n, ",\"%s\":%.6f",
+                      NM_EXTRA_STATE[i].key, inst->eng[NM_EXTRA_STATE[i].idx]);
     char v[32];
     for (int i = 0; i < NM_PARAM_COUNT && n < buf_len - 64; i++) {
         engine_to_disp(&PARAMS[i], inst->eng[PARAMS[i].engine_index], v, sizeof(v));
@@ -1536,7 +1594,12 @@ static void restore_state(nm_instance_t *inst, const char *json) {
     if (bp) {
         bp += 13;
         int j = 0;
-        while (*bp && *bp != '"' && j < (int)sizeof(want) - 1) want[j++] = *bp++;
+        /* Mirrors nm_json_escape. A blob written before that existed cannot
+         * contain a backslash pair, so reading escapes here is safe for it. */
+        while (*bp && *bp != '"' && j < (int)sizeof(want) - 1) {
+            if (*bp == '\\' && bp[1]) bp++;
+            want[j++] = *bp++;
+        }
         want[j] = '\0';
     }
     int bank = 0;
@@ -1553,6 +1616,15 @@ static void restore_state(nm_instance_t *inst, const char *json) {
     }
     if (nm_json_get_number(json, "octave_transpose", &f) == 0)
         inst->octave_transpose = (int)f;
+    /*
+     * AFTER load_preset, so a saved value wins over whatever the preset file
+     * says today -- that is the whole point: the slot keeps the sound it was
+     * saved with even if the file has since been re-saved from the desktop.
+     * Absent from an older blob, the preset's own value stands, as before.
+     */
+    for (int i = 0; i < NM_EXTRA_STATE_COUNT; i++)
+        if (nm_json_get_number(json, NM_EXTRA_STATE[i].key, &f) == 0)
+            apply_engine(inst, NM_EXTRA_STATE[i].idx, f);
     for (int i = 0; i < NM_PARAM_COUNT; i++) {
         char search[64];
         snprintf(search, sizeof(search), "\"%s\":", PARAMS[i].key);
