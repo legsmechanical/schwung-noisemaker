@@ -751,11 +751,15 @@ static void nm_apply_wave_macro(nm_instance_t *inst, float v) {
     nm_apply_osc2_tune(inst);
 }
 
+static int combo_norm_to_idx(float norm, int n);   // fwd decl; defined below with the rest
+                                                     // of the display<->normalized helpers
+
 /* Push one NORMALIZED value into the engine. Most params pass straight to their
  * setter (which does its own log/combo scaling); LFO rate/sync need tempo, and
  * the delay params route through the delay engine. Mirrors TalCore::setParameter. */
 static void apply_engine(nm_instance_t *inst, int idx, float v) {
     SynthEngine *e = inst->synth;
+    float prev = inst->eng[idx];
     inst->eng[idx] = v;
     float bpm = inst->tempo_bpm;
     switch (idx) {
@@ -839,7 +843,28 @@ static void apply_engine(nm_instance_t *inst, int idx, float v) {
         case DELAYHIGHSHELF:  e->getDelayEngine()->setHighCut(v); break;
         case DELAYLOWSHELF:   e->getDelayEngine()->setLowCut(v); break;
         case DELAYFEEDBACK:   e->getDelayEngine()->setFeedback(v); break;
-        case VOICES:          e->setNumberOfVoices(v); break;
+        /* VoiceManager::setNumberOfVoices() clears playingNotes WITHOUT
+         * releasing the voices (VoiceManager.h:88-92) -- a hazard the
+         * load_preset comment above already knew about ("Release first so a
+         * held note across a switch isn't stranded"). dAVEBOx SnapMorph
+         * re-asserts every parameter on a turn, so this case was being hit on
+         * EVERY write, unchanged value or not; once all six voices were busy
+         * and playingNotes was empty, getNewVoice's oldest-note fallback
+         * (VoiceManager.h:233) did playingNotes.at(playingNotes.size()-1) ==
+         * at((size_t)-1) and threw std::out_of_range, which unwound out of
+         * the plugin and killed the Move session (device-confirmed 2026-09-14).
+         * Fix: only touch the voice manager when the combo COUNT actually
+         * changes, and reuse setPanic() -- the same release load_preset already
+         * calls -- immediately before it, so no held note is stranded either. */
+        case VOICES: {
+            int old_n = combo_norm_to_idx(prev, 6) + 1;
+            int new_n = combo_norm_to_idx(v, 6) + 1;
+            if (new_n != old_n) {
+                e->setPanic();
+                e->setNumberOfVoices(v);
+            }
+            break;
+        }
         /* EnvelopeEditor mod source (shape installed per-preset by load_preset). */
         case ENVELOPEEDITORDEST1:   e->setEnvelopeEditorDest1(v); break;
         case ENVELOPEEDITORSPEED:   e->setEnvelopeEditorSpeed(v); break;
